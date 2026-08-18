@@ -1,8 +1,10 @@
 const express = require("express");
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
 const router = express.Router();
 
+// REGISTER
 router.post("/register", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -32,11 +34,44 @@ router.post("/register", async (req, res) => {
       message: "User registered successfully"
     });
   } catch (error) {
-  console.error(error);
-  res.status(500).json({
-    message: "Server error"
-  });
-}
+    console.error(error);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+});
+
+// LOGIN
+router.post("/login", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    const user = await User.findOne({ username });
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid username or password"
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: "Invalid username or password"
+      });
+    }
+
+    res.json({
+      message: "Login successful",
+      username: user.username
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
 });
 
 module.exports = router;
