@@ -4,7 +4,6 @@ const User = require("../models/User");
 
 const router = express.Router();
 
-// REGISTER
 router.post("/register", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -41,7 +40,6 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// LOGIN
 router.post("/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -64,7 +62,8 @@ router.post("/login", async (req, res) => {
 
     res.json({
       message: "Login successful",
-      username: user.username
+      username: user.username,
+      userId: user._id
     });
   } catch (error) {
     console.error(error);

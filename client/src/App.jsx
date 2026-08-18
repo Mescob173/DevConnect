@@ -3,14 +3,27 @@ import "./App.css";
 
 function App() {
   const [screen, setScreen] = useState("login");
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [agree, setAgree] = useState(false);
   const [message, setMessage] = useState("");
+
   const [loggedInUser, setLoggedInUser] = useState("");
+
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  const [questions, setQuestions] = useState([]);
+  const [questionTitle, setQuestionTitle] = useState("");
+  const [questionContent, setQuestionContent] = useState("");
+
+  const [selectedQuestion, setSelectedQuestion] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [answerContent, setAnswerContent] = useState("");
+
+  const [forumMessage, setForumMessage] = useState("");
 
   useEffect(() => {
     if (screen === "dashboard") {
@@ -23,8 +36,47 @@ function App() {
       const response = await fetch("/api/categories");
       const data = await response.json();
       setCategories(data);
-    } catch (error) {
-      console.error("Could not load categories.");
+    } catch {
+      setForumMessage("Could not load categories.");
+    }
+  };
+
+  const loadQuestions = async (category) => {
+    setSelectedCategory(category);
+    setSelectedQuestion(null);
+    setForumMessage("");
+
+    try {
+      const response = await fetch(`/api/questions/${category._id}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setForumMessage(data.message || "Could not load questions.");
+        return;
+      }
+
+      setQuestions(data);
+    } catch {
+      setForumMessage("Could not load questions.");
+    }
+  };
+
+  const loadAnswers = async (question) => {
+    setSelectedQuestion(question);
+    setForumMessage("");
+
+    try {
+      const response = await fetch(`/api/answers/${question._id}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setForumMessage(data.message || "Could not load answers.");
+        return;
+      }
+
+      setAnswers(data);
+    } catch {
+      setForumMessage("Could not load answers.");
     }
   };
 
@@ -37,7 +89,9 @@ function App() {
     }
 
     if (password.length < 8 || !/\d/.test(password)) {
-      setMessage("Password must be at least 8 characters and contain a number.");
+      setMessage(
+        "Password must be at least 8 characters and contain a number."
+      );
       return;
     }
 
@@ -57,7 +111,10 @@ function App() {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({
+          username,
+          password
+        })
       });
 
       const data = await response.json();
@@ -67,8 +124,8 @@ function App() {
         return;
       }
 
-      setMessage("Registration successful. You can now log in.");
       setScreen("login");
+      setMessage("Registration successful. You can now log in.");
       setPassword("");
       setRepeatPassword("");
       setAgree(false);
@@ -86,7 +143,10 @@ function App() {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({
+          username,
+          password
+        })
       });
 
       const data = await response.json();
@@ -98,8 +158,85 @@ function App() {
 
       setLoggedInUser(data.username);
       setScreen("dashboard");
+      setMessage("");
     } catch {
       setMessage("Could not connect to the server.");
+    }
+  };
+
+  const handlePostQuestion = async () => {
+    setForumMessage("");
+
+    if (!questionTitle.trim() || !questionContent.trim()) {
+      setForumMessage("Enter a title and question.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/questions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: questionTitle,
+          content: questionContent,
+          category: selectedCategory._id,
+          username: loggedInUser
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setForumMessage(data.message || "Could not post question.");
+        return;
+      }
+
+      setQuestionTitle("");
+      setQuestionContent("");
+      setForumMessage("Question posted!");
+
+      await loadQuestions(selectedCategory);
+    } catch {
+      setForumMessage("Could not post question.");
+    }
+  };
+
+  const handlePostAnswer = async () => {
+    setForumMessage("");
+
+    if (!answerContent.trim()) {
+      setForumMessage("Enter an answer.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/answers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          content: answerContent,
+          question: selectedQuestion._id,
+          username: loggedInUser
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setForumMessage(data.message || "Could not post answer.");
+        return;
+      }
+
+      setAnswerContent("");
+      setForumMessage("Answer posted!");
+
+      await loadAnswers(selectedQuestion);
+    } catch {
+      setForumMessage("Could not post answer.");
     }
   };
 
@@ -109,7 +246,10 @@ function App() {
     setUsername("");
     setPassword("");
     setSelectedCategory(null);
-    setMessage("");
+    setSelectedQuestion(null);
+    setQuestions([]);
+    setAnswers([]);
+    setForumMessage("");
   };
 
   if (screen === "dashboard") {
@@ -131,7 +271,7 @@ function App() {
             {categories.map((category) => (
               <button
                 key={category._id}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => loadQuestions(category)}
               >
                 {category.name}
               </button>
@@ -139,12 +279,110 @@ function App() {
           </aside>
 
           <main className="content">
-            {!selectedCategory ? (
-              <h2>Select a category to view its questions.</h2>
-            ) : (
+            {forumMessage && <p className="message">{forumMessage}</p>}
+
+            {!selectedCategory && (
+              <>
+                <h2>Welcome to DevConnect</h2>
+                <p>Select a category to view its questions.</p>
+              </>
+            )}
+
+            {selectedCategory && !selectedQuestion && (
               <>
                 <h2>{selectedCategory.name}</h2>
-                <p>Questions for {selectedCategory.name} will appear here.</p>
+
+                <div className="question-form">
+                  <h3>Ask a Question</h3>
+
+                  <input
+                    type="text"
+                    placeholder="Question title"
+                    value={questionTitle}
+                    onChange={(e) => setQuestionTitle(e.target.value)}
+                  />
+
+                  <textarea
+                    placeholder="Describe your question"
+                    value={questionContent}
+                    onChange={(e) => setQuestionContent(e.target.value)}
+                  />
+
+                  <button onClick={handlePostQuestion}>
+                    Post Question
+                  </button>
+                </div>
+
+                <h3>Questions</h3>
+
+                {questions.length === 0 ? (
+                  <p>No questions yet. Be the first to ask!</p>
+                ) : (
+                  questions.map((question) => (
+                    <div
+                      key={question._id}
+                      className="question-card"
+                      onClick={() => loadAnswers(question)}
+                    >
+                      <h3>{question.title}</h3>
+                      <p>{question.content}</p>
+
+                      <small>
+                        Asked by {question.user?.username || "User"}
+                      </small>
+                    </div>
+                  ))
+                )}
+              </>
+            )}
+
+            {selectedQuestion && (
+              <>
+                <button
+                  className="back-button"
+                  onClick={() => {
+                    setSelectedQuestion(null);
+                    loadQuestions(selectedCategory);
+                  }}
+                >
+                  ← Back to Questions
+                </button>
+
+                <div className="selected-question">
+                  <h2>{selectedQuestion.title}</h2>
+                  <p>{selectedQuestion.content}</p>
+
+                  <small>
+                    Asked by {selectedQuestion.user?.username || "User"}
+                  </small>
+                </div>
+
+                <h3>Answers</h3>
+
+                {answers.length === 0 ? (
+                  <p>No answers yet.</p>
+                ) : (
+                  answers.map((answer) => (
+                    <div key={answer._id} className="answer-card">
+                      <p>{answer.content}</p>
+                      <small>
+                        Answered by {answer.user?.username || "User"}
+                      </small>
+                    </div>
+                  ))
+                )}
+
+                <div className="answer-form">
+                  <textarea
+                    placeholder="Write your answer"
+                    value={answerContent}
+                    onChange={(e) => setAnswerContent(e.target.value)}
+                  />
+
+                  <button onClick={handlePostAnswer}>
+                    Post Answer
+                  </button>
+                </div>
               </>
             )}
           </main>
