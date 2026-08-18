@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const API_URL = "https://devconnect-api-bbqe.onrender.com";
+
 function App() {
   const [screen, setScreen] = useState("login");
 
@@ -33,7 +35,7 @@ function App() {
 
   const loadCategories = async () => {
     try {
-      const response = await fetch("/api/categories");
+      const response = await fetch(`${API_URL}/api/categories`);
       const data = await response.json();
       setCategories(data);
     } catch {
@@ -47,7 +49,10 @@ function App() {
     setForumMessage("");
 
     try {
-      const response = await fetch(`/api/questions/${category._id}`);
+      const response = await fetch(
+        `${API_URL}/api/questions/${category._id}`
+      );
+
       const data = await response.json();
 
       if (!response.ok) {
@@ -66,7 +71,10 @@ function App() {
     setForumMessage("");
 
     try {
-      const response = await fetch(`/api/answers/${question._id}`);
+      const response = await fetch(
+        `${API_URL}/api/answers/${question._id}`
+      );
+
       const data = await response.json();
 
       if (!response.ok) {
@@ -106,21 +114,21 @@ function App() {
     }
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           username,
-          password
-        })
+          password,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(data.message);
+        setMessage(data.message || "Registration failed.");
         return;
       }
 
@@ -137,22 +145,27 @@ function App() {
   const handleLogin = async () => {
     setMessage("");
 
+    if (!username || !password) {
+      setMessage("Enter your username and password.");
+      return;
+    }
+
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           username,
-          password
-        })
+          password,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(data.message);
+        setMessage(data.message || "Login failed.");
         return;
       }
 
@@ -173,17 +186,17 @@ function App() {
     }
 
     try {
-      const response = await fetch("/api/questions", {
+      const response = await fetch(`${API_URL}/api/questions`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           title: questionTitle,
           content: questionContent,
           category: selectedCategory._id,
-          username: loggedInUser
-        })
+          username: loggedInUser,
+        }),
       });
 
       const data = await response.json();
@@ -195,9 +208,9 @@ function App() {
 
       setQuestionTitle("");
       setQuestionContent("");
-      setForumMessage("Question posted!");
 
       await loadQuestions(selectedCategory);
+      setForumMessage("Question posted successfully!");
     } catch {
       setForumMessage("Could not post question.");
     }
@@ -212,16 +225,16 @@ function App() {
     }
 
     try {
-      const response = await fetch("/api/answers", {
+      const response = await fetch(`${API_URL}/api/answers`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           content: answerContent,
           question: selectedQuestion._id,
-          username: loggedInUser
-        })
+          username: loggedInUser,
+        }),
       });
 
       const data = await response.json();
@@ -232,9 +245,9 @@ function App() {
       }
 
       setAnswerContent("");
-      setForumMessage("Answer posted!");
 
       await loadAnswers(selectedQuestion);
+      setForumMessage("Answer posted successfully!");
     } catch {
       setForumMessage("Could not post answer.");
     }
@@ -279,12 +292,17 @@ function App() {
           </aside>
 
           <main className="content">
-            {forumMessage && <p className="message">{forumMessage}</p>}
+            {forumMessage && (
+              <p className="message">{forumMessage}</p>
+            )}
 
             {!selectedCategory && (
               <>
                 <h2>Welcome to DevConnect</h2>
-                <p>Select a category to view its questions.</p>
+                <p>
+                  Select a category to view questions and join the
+                  discussion.
+                </p>
               </>
             )}
 
@@ -299,13 +317,17 @@ function App() {
                     type="text"
                     placeholder="Question title"
                     value={questionTitle}
-                    onChange={(e) => setQuestionTitle(e.target.value)}
+                    onChange={(e) =>
+                      setQuestionTitle(e.target.value)
+                    }
                   />
 
                   <textarea
                     placeholder="Describe your question"
                     value={questionContent}
-                    onChange={(e) => setQuestionContent(e.target.value)}
+                    onChange={(e) =>
+                      setQuestionContent(e.target.value)
+                    }
                   />
 
                   <button onClick={handlePostQuestion}>
@@ -328,7 +350,8 @@ function App() {
                       <p>{question.content}</p>
 
                       <small>
-                        Asked by {question.user?.username || "User"}
+                        Asked by{" "}
+                        {question.user?.username || "User"}
                       </small>
                     </div>
                   ))
@@ -353,20 +376,26 @@ function App() {
                   <p>{selectedQuestion.content}</p>
 
                   <small>
-                    Asked by {selectedQuestion.user?.username || "User"}
+                    Asked by{" "}
+                    {selectedQuestion.user?.username || "User"}
                   </small>
                 </div>
 
                 <h3>Answers</h3>
 
                 {answers.length === 0 ? (
-                  <p>No answers yet.</p>
+                  <p>No answers yet. Be the first to answer!</p>
                 ) : (
                   answers.map((answer) => (
-                    <div key={answer._id} className="answer-card">
+                    <div
+                      key={answer._id}
+                      className="answer-card"
+                    >
                       <p>{answer.content}</p>
+
                       <small>
-                        Answered by {answer.user?.username || "User"}
+                        Answered by{" "}
+                        {answer.user?.username || "User"}
                       </small>
                     </div>
                   ))
@@ -376,7 +405,9 @@ function App() {
                   <textarea
                     placeholder="Write your answer"
                     value={answerContent}
-                    onChange={(e) => setAnswerContent(e.target.value)}
+                    onChange={(e) =>
+                      setAnswerContent(e.target.value)
+                    }
                   />
 
                   <button onClick={handlePostAnswer}>
@@ -477,7 +508,7 @@ function App() {
               type="checkbox"
               checked={agree}
               onChange={(e) => setAgree(e.target.checked)}
-            />
+            />{" "}
             I agree to the Terms and Conditions
           </label>
 
