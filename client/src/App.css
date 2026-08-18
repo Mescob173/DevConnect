@@ -4,7 +4,11 @@ body {
   background: #f4f6f8;
 }
 
-.app {
+button {
+  cursor: pointer;
+}
+
+.auth-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -12,7 +16,8 @@ body {
   justify-content: center;
 }
 
-h1 {
+.auth-page h1 {
+  font-size: 48px;
   margin-bottom: 20px;
 }
 
@@ -25,7 +30,7 @@ h1 {
 }
 
 .card h2 {
-  margin-top: 0;
+  text-align: center;
 }
 
 .card input[type="text"],
@@ -36,10 +41,9 @@ h1 {
   box-sizing: border-box;
 }
 
-.card button {
+.card > button {
   width: 100%;
   padding: 10px;
-  cursor: pointer;
 }
 
 .card label {
@@ -48,10 +52,62 @@ h1 {
 }
 
 .link-button {
-  width: auto !important;
   border: none;
   background: none;
-  padding: 0 !important;
   color: blue;
   text-decoration: underline;
+}
+
+.message {
+  color: #b00020;
+  text-align: center;
+}
+
+.dashboard {
+  min-height: 100vh;
+  background: white;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  border-bottom: 1px solid #ccc;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+}
+
+.dashboard-header span {
+  margin-right: 15px;
+}
+
+.dashboard-header button {
+  padding: 8px 15px;
+}
+
+.dashboard-body {
+  display: flex;
+  min-height: calc(100vh - 82px);
+}
+
+.sidebar {
+  width: 220px;
+  padding: 20px;
+  border-right: 1px solid #ccc;
+}
+
+.sidebar button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.content {
+  flex: 1;
+  padding: 40px;
 }
