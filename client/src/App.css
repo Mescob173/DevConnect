@@ -1,0 +1,57 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+.card {
+  width: 320px;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.card input[type="text"],
+.card input[type="password"] {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.card button {
+  width: 100%;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.card label {
+  display: block;
+  margin-bottom: 15px;
+}
+
+.link-button {
+  width: auto !important;
+  border: none;
+  background: none;
+  padding: 0 !important;
+  color: blue;
+  text-decoration: underline;
+}
